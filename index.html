@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>منصة الامتياز | باك 2026</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* نظام الألوان الليلي الاحترافي */
+            --bg-body: #0f172a;       /* كحلي غامق جداً */
+            --card-front: #1e293b;    /* رمادي مزرق للواجهة */
+            --card-back: #020617;     /* أسود تقريباً للخلفية (لضمان عدم التداخل) */
+            
+            --text-primary: #f8fafc;  /* أبيض */
+            --text-secondary: #94a3b8; /* رمادي فاتح */
+            
+            --hist-accent: #0ea5e9;   /* أزرق سماوي للتاريخ */
+            --geo-accent: #f59e0b;    /* ذهبي للجغرافيا */
+            
+            --btn-primary: #6366f1;   /* نيلي */
+            --telegram-color: #24A1DE; /* لون تلغرام الرسمي */
+        }
+
+        * { box-sizing: border-box; font-family: 'Tajawal', sans-serif; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* --- الرأس --- */
+        header {
+            padding: 15px;
+            text-align: center;
+            background: rgba(15, 23, 42, 0.95);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            z-index: 10;
+        }
+        header h1 { font-size: 1.4rem; font-weight: 900; margin-bottom: 8px; color: #fff; letter-spacing: -0.5px; }
+        .badge { background: var(--btn-primary); padding: 3px 10px; border-radius: 6px; font-size: 0.8rem; margin-left: 6px; vertical-align: middle; }
+
+        /* شريط التقدم */
+        .progress-container { width: 90%; max-width: 400px; height: 6px; background: #334155; border-radius: 10px; margin: 0 auto; overflow: hidden; }
+        .progress-bar { height: 100%; background: var(--btn-primary); width: 0%; transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .counter { font-size: 0.85rem; color: var(--text-secondary); margin-top: 5px; font-weight: 700; }
+
+        /* --- المشهد ثلاثي الأبعاد --- */
+        .scene {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            perspective: 1200px; /* عمق 3D */
+        }
+
+        .card-object {
+            width: 100%;
+            max-width: 360px;
+            height: 420px;
+            position: relative;
+            transform-style: preserve-3d; /* الحل السحري */
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+        }
+
+        .card-object.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        /* --- أوجه البطاقة --- */
+        .card__face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden; /* يخفي الظهر في كروم وسفاري */
+            backface-visibility: hidden;         /* يخفي الظهر في فايرفوكس */
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        /* الوجه الأمامي (السؤال) */
+        .card__face--front {
+            background: linear-gradient(145deg, var(--card-front), #111827);
+            transform: rotateY(0deg);
+            z-index: 2;
+        }
+
+        /* الوجه الخلفي (الإجابة) - لون مختلف تماماً لمنع التداخل البصري */
+        .card__face--back {
+            background: var(--card-back);
+            transform: rotateY(180deg);
+            z-index: 1;
+            border: 2px solid var(--btn-primary); /* إطار ملون للإجابة */
+        }
+
+        /* --- محتوى البطاقة --- */
+        .tag {
+            position: absolute; top: 25px;
+            padding: 6px 16px; border-radius: 50px;
+            font-size: 0.85rem; font-weight: 800;
+            background: rgba(255,255,255,0.05);
+            letter-spacing: 0.5px;
+        }
+        /* ألوان التمييز */
+        .hist .tag { color: var(--hist-color); border: 1px solid var(--hist-color); box-shadow: 0 0 15px rgba(14, 165, 233, 0.2); }
+        .geo .tag { color: var(--geo-color); border: 1px solid var(--geo-color); box-shadow: 0 0 15px rgba(245, 158, 11, 0.2); }
+
+        h2 { font-size: 1.8rem; line-height: 1.4; color: #fff; font-weight: 700; margin-bottom: 20px; }
+        .answer-text { font-size: 1.3rem; line-height: 1.7; color: #e2e8f0; font-weight: 500; }
+        
+        .hint {
+            position: absolute; bottom: 25px;
+            font-size: 0.85rem; color: var(--text-secondary); opacity: 0.7;
+            display: flex; align-items: center; gap: 5px;
+            animation: bounce 2s infinite;
+        }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+        /* --- التحكم --- */
+        .controls {
+            width: 100%; max-width: 400px; margin: 0 auto;
+            display: flex; gap: 15px; justify-content: center;
+            padding: 0 20px 20px;
+        }
+
+        .btn {
+            flex: 1; padding: 18px; border: none; border-radius: 16px;
+            font-size: 1rem; font-weight: 700; cursor: pointer; color: white;
+            transition: 0.2s; display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        .btn:active { transform: scale(0.96); }
+        
+        .btn-flip { background: #334155; color: #cbd5e1; }
+        .btn-next { background: var(--btn-primary); box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4); }
+
+        /* --- الفوتر --- */
+        footer {
+            background: #020617;
+            padding: 20px;
+            text-align: center;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            margin-top: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .dev-badge {
+            background: rgba(255,255,255,0.03);
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .dev-name { color: #fff; font-weight: bold; }
+
+        .telegram-btn {
+            background: var(--telegram-color);
+            color: white;
+            padding: 12px 30px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-size: 1rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 20px rgba(36, 161, 222, 0.3);
+            transition: transform 0.2s;
+        }
+        .telegram-btn:hover { transform: translateY(-3px); }
+
+    </style>
+</head>
+<body>
+
+<header>
+    <h1><span class="badge">BAC 2026</span> منصة الامتياز</h1>
+    <div class="progress-container"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="counter" id="counterDisplay">1 / 100</div>
+</header>
+
+<div class="scene">
+    <div class="card-object" id="card" onclick="flipCard()">
+        <div class="card__face card__face--front">
+            <span class="tag" id="categoryTag">...</span>
+            <h2 id="questionText">...</h2>
+            <div class="hint">اضغط لقلب البطاقة 👆</div>
+        </div>
+
+        <div class="card__face card__face--back">
+            <p class="answer-text" id="answerText">...</p>
+        </div>
+    </div>
+</div>
+
+<div class="controls">
+    <button class="btn btn-flip" onclick="flipCard()">
+        <span>تأكد</span> 🔄
+    </button>
+    <button class="btn btn-next" onclick="nextCard()">
+        <span>التالي</span> ⬅
+    </button>
+</div>
+
+<footer>
+    <div class="dev-badge">
+        برمجة وتطوير: <span class="dev-name">فندي نوفل</span> & <span class="dev-name">مطمط يارا</span>
+    </div>
+    
+    <a href="https://t.me/+hnWWLsgUTGY3Njc0" target="_blank" class="telegram-btn">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .24z"/></svg>
+        انضم لقناتنا على تيليجرام
+    </a>
+</footer>
+
+<script>
+    /* =========================================
+       قاعدة بيانات الـ 100 بطاقة (شاملة)
+       ========================================= */
+    const flashcards = [
+        // --- تواريخ الوحدة 1 ---
+        { t: 'hist', q: "24 أكتوبر 1945", a: "تأسيس هيئة الأمم المتحدة." },
+        { t: 'hist', q: "12 مارس 1947", a: "إعلان مبدأ ترومان." },
+        { t: 'hist', q: "05 جوان 1947", a: "الإعلان عن مشروع مارشال." },
+        { t: 'hist', q: "22 سبتمبر 1947", a: "تأسيس مبدأ جدانوف." },
+        { t: 'hist', q: "06 أكتوبر 1947", a: "تأسيس مكتب الكومنفورم." },
+        { t: 'hist', q: "25 جانفي 1949", a: "تأسيس منظمة الكوميكون." },
+        { t: 'hist', q: "04 أفريل 1949", a: "تأسيس حلف الناتو (الأطلسي)." },
+        { t: 'hist', q: "01 أكتوبر 1949", a: "نجاح الثورة الصينية." },
+        { t: 'hist', q: "05 مارس 1953", a: "وفاة ستالين (بداية الانفراج)." },
+        { t: 'hist', q: "17-24 أفريل 1955", a: "مؤتمر باندونغ." },
+        { t: 'hist', q: "14 ماي 1955", a: "تأسيس حلف وارسو." },
+        { t: 'hist', q: "24 فيفري 1955", a: "تأسيس حلف بغداد." },
+        { t: 'hist', q: "26 جويلية 1956", a: "تأميم قناة السويس." },
+        { t: 'hist', q: "05 جانفي 1957", a: "مشروع إيزنهاور." },
+        { t: 'hist', q: "13 أوت 1961", a: "بناء جدار برلين." },
+        { t: 'hist', q: "1-6 سبتمبر 1961", a: "تأسيس حركة عدم الانحياز." },
+        { t: 'hist', q: "20 جوان 1963", a: "إنشاء الخط الهاتفي الأحمر." },
+        { t: 'hist', q: "09 نوفمبر 1989", a: "سقوط جدار برلين." },
+        { t: 'hist', q: "3-4 ديسمبر 1989", a: "مؤتمر مالطا (نهاية الحرب الباردة)." },
+        { t: 'hist', q: "03 أكتوبر 1990", a: "توحيد الألمانيتين." },
+        { t: 'hist', q: "28 جوان 1991", a: "حل منظمة الكوميكون." },
+        { t: 'hist', q: "01 جويلية 1991", a: "حل حلف وارسو." },
+        { t: 'hist', q: "21 ديسمبر 1991", a: "مؤتمر ألما آتا." },
+        { t: 'hist', q: "25 ديسمبر 1991", a: "زوال الاتحاد السوفيتي." },
+        
+        // --- مصطلحات الوحدة 1 ---
+        { t: 'hist', q: "عالم الشمال", a: "الدول المتقدمة صناعياً (أمريكا، أوروبا، روسيا، اليابان) + أستراليا." },
+        { t: 'hist', q: "عالم الجنوب", a: "دول العالم الثالث السائرة في طريق النمو." },
+        { t: 'hist', q: "الستار الحديدي", a: "مصطلح تشرشل يفصل بين أوروبا الشرقية والغربية." },
+        { t: 'hist', q: "سياسة الاحتواء", a: "سياسة أمريكية لمحاصرة السوفييت." },
+        { t: 'hist', q: "سياسة التطويق", a: "محاصرة الاتحاد السوفيتي بالأحلاف العسكرية." },
+        { t: 'hist', q: "سياسة ملء الفراغ", a: "سياسة أمريكية لتعويض الاستعمار التقليدي." },
+        { t: 'hist', q: "التعايش السلمي", a: "سياسة خروتشوف لتقبل تعدد الأنظمة." },
+        { t: 'hist', q: "الانفراج الدولي", a: "تحسن العلاقات بعد أزمة كوبا 1962." },
+        { t: 'hist', q: "توازن الرعب", a: "امتلاك الطرفين للنووي يمنع المواجهة." },
+        { t: 'hist', q: "حركة عدم الانحياز", a: "تكتل يرفض الميل لأي معسكر (الحياد الإيجابي)." },
+        { t: 'hist', q: "النظام الدولي الجديد", a: "هيمنة أمريكا على العالم (الأحادية)." },
+        { t: 'hist', q: "الشرعية الدولية", a: "الالتزام بقرارات هيئة الأمم المتحدة." },
+
+        // --- شخصيات الوحدة 1 ---
+        { t: 'hist', q: "هاري ترومان", a: "رئيس أمريكي، أمر بقصف اليابان، صاحب مبدأ ترومان." },
+        { t: 'hist', q: "جورج مارشال", a: "وزير خارجية أمريكي، صاحب مشروع مارشال." },
+        { t: 'hist', q: "دوايت إيزنهاور", a: "رئيس أمريكي، صاحب سياسة ملء الفراغ." },
+        { t: 'hist', q: "جون كينيدي", a: "رئيس أمريكي، وقعت في عهده أزمة الصواريخ." },
+        { t: 'hist', q: "رونالد ريغان", a: "رئيس أمريكي متشدد، صاحب مشروع حرب النجوم." },
+        { t: 'hist', q: "جوزيف ستالين", a: "زعيم سوفيتي متشدد (الرجل الحديدي)." },
+        { t: 'hist', q: "نيكيتا خروتشوف", a: "زعيم سوفيتي، صاحب مبادرة التعايش السلمي." },
+        { t: 'hist', q: "ميخائيل غورباتشوف", a: "آخر زعيم سوفيتي، صاحب البريسترويكا." },
+        { t: 'hist', q: "جمال عبد الناصر", a: "زعيم مصري، من أقطاب عدم الانحياز." },
+        { t: 'hist', q: "فيدل كاسترو", a: "زعيم الثورة الكوبية، تحالف مع السوفييت." },
+
+        // --- تواريخ الوحدة 2 (الجزائر) ---
+        { t: 'hist', q: "23 مارس 1954", a: "تأسيس اللجنة الثورية للوحدة والعمل." },
+        { t: 'hist', q: "23 جوان 1954", a: "اجتماع مجموعة الـ 22." },
+        { t: 'hist', q: "10 أكتوبر 1954", a: "اجتماع لجنة الستة." },
+        { t: 'hist', q: "01 نوفمبر 1954", a: "اندلاع الثورة التحريرية." },
+        { t: 'hist', q: "20 أوت 1955", a: "هجومات الشمال القسنطيني." },
+        { t: 'hist', q: "24 فيفري 1956", a: "تأسيس الاتحاد العام للعمال الجزائريين." },
+        { t: 'hist', q: "20 أوت 1956", a: "مؤتمر الصومام." },
+        { t: 'hist', q: "22 أكتوبر 1956", a: "القرصنة الجوية (اختطاف القادة)." },
+        { t: 'hist', q: "28 جانفي 1957", a: "إضراب الثمانية أيام." },
+        { t: 'hist', q: "08 فيفري 1958", a: "قصف ساقية سيدي يوسف." },
+        { t: 'hist', q: "19 سبتمبر 1958", a: "تأسيس الحكومة المؤقتة." },
+        { t: 'hist', q: "03 أكتوبر 1958", a: "مشروع قسنطينة." },
+        { t: 'hist', q: "23 أكتوبر 1958", a: "سلم الشجعان." },
+        { t: 'hist', q: "16 سبتمبر 1959", a: "اعتراف ديغول بتقرير المصير." },
+        { t: 'hist', q: "11 ديسمبر 1960", a: "مظاهرات شعبية بالجزائر." },
+        { t: 'hist', q: "17 أكتوبر 1961", a: "مظاهرات المهاجرين بباريس." },
+        { t: 'hist', q: "07 - 18 مارس 1962", a: "مفاوضات إيفيان الثانية." },
+        { t: 'hist', q: "19 مارس 1962", a: "وقف إطلاق النار (عيد النصر)." },
+        { t: 'hist', q: "01 جويلية 1962", a: "الاستفتاء." },
+        { t: 'hist', q: "05 جويلية 1962", a: "استقلال الجزائر." },
+
+        // --- مصطلحات الوحدة 2 ---
+        { t: 'hist', q: "بيان أول نوفمبر", a: "دستور الثورة، حدد الأهداف والوسائل." },
+        { t: 'hist', q: "جبهة التحرير FLN", a: "الممثل الوحيد والشرعي للشعب." },
+        { t: 'hist', q: "جيش التحرير ALN", a: "الجناح العسكري للثورة." },
+        { t: 'hist', q: "المخططات الإغرائية", a: "إصلاحات اقتصادية لفصل الشعب عن الثورة." },
+        { t: 'hist', q: "المحتشدات", a: "مراكز تجميع قسري للسكان لعزلهم." },
+        { t: 'hist', q: "حرب العصابات", a: "أسلوب الكر والفر والهجمات الخاطفة." },
+        { t: 'hist', q: "الدبلوماسية", a: "الجهود السياسية للتعريف بالقضية دولياً." },
+        { t: 'hist', q: "مصطفى بن بولعيد", a: "قائد المنطقة 1 (الأوراس)." },
+        { t: 'hist', q: "ديدوش مراد", a: "قائد المنطقة 2 (الشمال القسنطيني)." },
+        { t: 'hist', q: "كريم بلقاسم", a: "قائد المنطقة 3 (القبائل)." },
+        { t: 'hist', q: "رابح بيطاط", a: "قائد المنطقة 4 (العاصمة)." },
+        { t: 'hist', q: "العربي بن مهيدي", a: "قائد المنطقة 5 (وهران)." },
+        { t: 'hist', q: "زيغود يوسف", a: "بطل هجومات 20 أوت 1955." },
+        { t: 'hist', q: "فرحات عباس", a: "أول رئيس للحكومة المؤقتة." },
+        { t: 'hist', q: "شارل ديغول", a: "رئيس فرنسا، فاوض الثورة." },
+
+        // --- جغرافيا: الوحدة 1 ---
+        { t: 'geo', q: "التقدم", a: "الرفاهية الاقتصادية وحسن استغلال الموارد." },
+        { t: 'geo', q: "التخلف", a: "العجز عن استغلال الموارد والتبعية." },
+        { t: 'geo', q: "المبادلات التجارية", a: "حركة السلع والخدمات عالمياً." },
+        { t: 'geo', q: "تبييض الأموال", a: "تحويل أموال غير مشروعة إلى شرعية." },
+        { t: 'geo', q: "الشركات م.الجنسيات", a: "شركات عملاقة تسيطر على الاقتصاد." },
+        { t: 'geo', q: "البنوك", a: "مؤسسات مالية تجمع الأموال وتمنح القروض." },
+        { t: 'geo', q: "البورصة", a: "سوق مالي لتداول الأسهم." },
+        { t: 'geo', q: "الأوبك OPEC", a: "منظمة الدول المصدرة للبترول." },
+        { t: 'geo', q: "التكنولوجيا", a: "أعلى درجات التطور العلمي." },
+        { t: 'geo', q: "القمح", a: "سلاح أخضر، مادة استراتيجية." },
+        { t: 'geo', q: "البترول", a: "الذهب الأسود، عصب الاقتصاد." },
+        { t: 'geo', q: "التنمية المستدامة", a: "تلبية حاجيات الحاضر دون المساس بالمستقبل." },
+
+        // --- جغرافيا: الوحدة 2 ---
+        { t: 'geo', q: "القوة الاقتصادية", a: "دولة تمتلك موارد وتؤثر عالمياً." },
+        { t: 'geo', q: "التنينات الآسيوية", a: "كوريا ج، تايوان، هونغ كونغ، سنغافورة." },
+        { t: 'geo', q: "النمور الآسيوية", a: "ماليزيا، إندونيسيا، تايلاند، الفلبين." },
+        { t: 'geo', q: "الميغالوبوليس", a: "تجمع حضري ضخم ومتصل." },
+        { t: 'geo', q: "حزام الشمس", a: "الجنوب الأمريكي، صناعات حديثة." },
+        { t: 'geo', q: "حزام الصدأ", a: "الشمال الشرقي الأمريكي، صناعات قديمة." },
+        { t: 'geo', q: "معاهدة روما 1957", a: "تأسيس السوق الأوروبية المشتركة." },
+        { t: 'geo', q: "معاهدة ماستريخت 1992", a: "تأسيس الاتحاد الأوروبي." },
+        { t: 'geo', q: "الوزن الديمغرافي", a: "القوة البشرية (سوق ويد عاملة)." },
+        { t: 'geo', q: "تنظيم الإقليم", a: "توزيع الأنشطة حسب الإمكانيات." },
+        { t: 'geo', q: "الواجهة الأطلسية", a: "الساحل الشرقي لأمريكا، رئة الاقتصاد." },
+        { t: 'geo', q: "الآسيان", a: "رابطة دول جنوب شرق آسيا." }
+    ];
+
+    /* =========================================
+       منطق التطبيق
+       ========================================= */
+    let currentIndex = 0;
+    
+    // خلط البطاقات (Fisher-Yates)
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+
+    // تهيئة الصفحة
+    window.onload = function() {
+        shuffleArray(flashcards);
+        renderCard();
+    };
+
+    function renderCard() {
+        if (currentIndex >= flashcards.length) {
+            // شاشة النهاية
+            document.querySelector('.scene').innerHTML = `
+                <div style="text-align:center; color:#fff;">
+                    <h2 style="font-size:3rem; margin-bottom:10px;">🏆</h2>
+                    <h2>أحسنت العمل!</h2>
+                    <p style="color:#94a3b8; margin-bottom:20px">أتممت مراجعة 100 بطاقة بنجاح.</p>
+                    <button class="btn btn-next" onclick="location.reload()" style="margin:0 auto; width:auto; padding:15px 30px;">
+                        إعادة المراجعة
+                    </button>
+                </div>
+            `;
+            document.querySelector('.controls').style.display = 'none';
+            document.getElementById('progressBar').style.width = '100%';
+            document.getElementById('counterDisplay').innerText = '100%';
+            return;
+        }
+
+        const item = flashcards[currentIndex];
+        const card = document.getElementById('card');
+        
+        // إعادة البطاقة للوجه الأمامي بدون حركة
+        card.style.transition = 'none';
+        card.classList.remove('is-flipped');
+        
+        setTimeout(() => {
+            // تفعيل الحركة وتحديث المحتوى
+            card.style.transition = 'transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+            
+            // تحديد اللون
+            const frontFace = card.querySelector('.card__face--front');
+            frontFace.classList.remove('hist', 'geo');
+            frontFace.classList.add(item.t);
+
+            document.getElementById('categoryTag').innerText = item.t === 'hist' ? 'تاريخ 📜' : 'جغرافيا 🌍';
+            document.getElementById('questionText').innerText = item.q;
+            document.getElementById('answerText').innerText = item.a;
+
+            // تحديث الشريط والعداد
+            document.getElementById('counterDisplay').innerText = `${currentIndex + 1} / ${flashcards.length}`;
+            document.getElementById('progressBar').style.width = `${((currentIndex) / flashcards.length) * 100}%`;
+        }, 50);
+    }
+
+    function flipCard() {
+        document.getElementById('card').classList.toggle('is-flipped');
+    }
+
+    function nextCard() {
+        currentIndex++;
+        renderCard();
+    }
+</script>
+
+</body>
+</html>
